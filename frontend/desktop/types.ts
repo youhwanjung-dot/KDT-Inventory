@@ -46,6 +46,7 @@ export interface InventoryItem {
   supplier: string;             // 공급사/사용부서
   lastUpdated: string;          // 최종수정일 (YYYY-MM-DD)
   note?: string;                // 비고 (소포장 pkg 내역 등 참고용)
+  thumbnail?: string;           // 품목 썸네일 (112x112 base64 JPEG, 수불 입력 오류 방지용)
 }
 
 export interface InventoryTransaction {

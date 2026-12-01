@@ -287,8 +287,8 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
     <div className="fixed inset-0 bg-black/60 dark:bg-black/80 flex items-center justify-center z-50 p-4 animate-fade-in backdrop-blur-sm">
       <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl w-full max-w-[1180px] xl:max-w-[1240px] flex flex-col max-h-[90vh] transition-colors border border-slate-200 dark:border-slate-800 overflow-hidden">
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex justify-between items-start shrink-0">
-          <div>
+        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 flex items-center gap-4 shrink-0">
+          <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
               <FileText className="text-orange-600 dark:text-orange-400" size={22} />
               <h2 className="text-xl font-bold text-slate-800 dark:text-slate-100">입출고 관리 및 이력</h2>
@@ -321,10 +321,17 @@ const TransactionModal: React.FC<TransactionModalProps> = ({
               </span>
             </div>
           </div>
+          {item.thumbnail ? (
+            <img
+              src={item.thumbnail}
+              alt={item.name}
+              className="w-28 h-28 rounded-xl object-cover border border-slate-300 dark:border-slate-700 shadow-sm shrink-0"
+            />
+          ) : null}
           <button
             onClick={onClose}
             aria-label="Close"
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors bg-white dark:bg-slate-800 p-1 rounded-full border border-transparent hover:border-slate-200"
+            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors bg-white dark:bg-slate-800 p-1 rounded-full border border-transparent hover:border-slate-200 shrink-0"
           >
             <X size={24} />
           </button>

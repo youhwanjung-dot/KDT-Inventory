@@ -1,1 +1,1 @@
-{"version": "1.4.17", "VERSION_MODE": "1.4.17", "MOCKUP_MODE": false, "STORAGE_MODE": "Cloud", "comment": "Include archived zones in usage reports without restoring them to active inventory data."}
+{"version": "1.4.18", "VERSION_MODE": "1.4.18", "MOCKUP_MODE": false, "STORAGE_MODE": "Cloud", "comment": "Add item thumbnail upload with 1:1 crop (112x112) and display in transaction modal header."}

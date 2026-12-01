@@ -1,7 +1,8 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { X, Check, Layers, Trash2, SlidersHorizontal } from 'lucide-react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { X, Check, Layers, Trash2, SlidersHorizontal, ImagePlus } from 'lucide-react';
 import { InventoryItem, MasterData } from '../types';
 import { formatStockWithUnit, normalizeName, roundToInt } from '../utils/formatters';
+import ThumbnailCropper from './ThumbnailCropper';
 
 interface StockFormProps {
   item?: InventoryItem;
@@ -27,6 +28,8 @@ const StockForm: React.FC<StockFormProps> = ({ item, inventory, masterData, onSa
   } | null>(null);
   const [nameCorrectedFrom, setNameCorrectedFrom] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [cropperImage, setCropperImage] = useState<string | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
   const [formData, setFormData] = useState<Partial<InventoryItem>>({
     category: '',
     zoneId: '',
@@ -45,6 +48,7 @@ const StockForm: React.FC<StockFormProps> = ({ item, inventory, masterData, onSa
     location: '',
     supplier: '',
     note: '',
+    thumbnail: '',
   });
 
   const categoryOrderMap = useMemo(() => {
@@ -221,6 +225,7 @@ const StockForm: React.FC<StockFormProps> = ({ item, inventory, masterData, onSa
       location: String(formData.location || '').trim(),
       supplier: String(formData.supplier || '').trim(),
       note: String(formData.note || '').trim(),
+      thumbnail: String(formData.thumbnail || '') || undefined,
     };
     if (isEdit) {
       // 수정 시에도 확대 적용 여부를 확인한다.
@@ -273,6 +278,34 @@ const StockForm: React.FC<StockFormProps> = ({ item, inventory, masterData, onSa
     }
   };
 
+  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) {
+      setSubmitError('이미지 파일만 업로드할 수 있습니다.');
+      return;
+    }
+    if (file.size > 15 * 1024 * 1024) {
+      setSubmitError('이미지 크기는 15MB 이하여야 합니다.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      setCropperImage(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleCropConfirm = (dataUrl: string) => {
+    setFormData((prev) => ({ ...prev, thumbnail: dataUrl }));
+    setCropperImage(null);
+  };
+
+  const handleRemoveThumbnail = () => {
+    setFormData((prev) => ({ ...prev, thumbnail: '' }));
+  };
+
   const renderCombobox = (
     name: keyof InventoryItem,
     label: string,
@@ -313,13 +346,45 @@ const StockForm: React.FC<StockFormProps> = ({ item, inventory, masterData, onSa
     <div className="fixed inset-0 bg-black/50 dark:bg-black/70 flex items-center justify-center z-[100] p-4 animate-fade-in backdrop-blur-sm">
       <div className="bg-white dark:bg-slate-900 rounded-xl shadow-2xl w-full max-w-xl flex flex-col max-h-[92vh] transition-colors border border-slate-200 dark:border-slate-800">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex justify-between items-center bg-slate-50 dark:bg-slate-900 rounded-t-xl shrink-0">
-          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center gap-4 bg-slate-50 dark:bg-slate-900 rounded-t-xl shrink-0">
+          <h2 className="text-lg font-bold text-slate-800 dark:text-slate-100 flex-1 min-w-0">
             {isEdit ? '자재 상세 정보 수정' : '신규 자재 등록'}
           </h2>
+          <div className="relative shrink-0">
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="group w-28 h-28 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900 overflow-hidden flex items-center justify-center"
+              title={formData.thumbnail ? '썸네일 변경' : '썸네일 업로드'}
+            >
+              {formData.thumbnail ? (
+                <>
+                  <img src={formData.thumbnail} alt="품목 썸네일" className="w-full h-full object-cover" />
+                  <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                    <span className="text-white text-xs font-bold">변경</span>
+                  </div>
+                </>
+              ) : (
+                <div className="flex flex-col items-center gap-1 text-slate-400 dark:text-slate-500">
+                  <ImagePlus size={24} />
+                  <span className="text-[10px] font-bold">썸네일</span>
+                </div>
+              )}
+            </button>
+            {formData.thumbnail && (
+              <button
+                type="button"
+                onClick={handleRemoveThumbnail}
+                className="absolute -top-2 -right-2 w-6 h-6 rounded-full bg-slate-700 dark:bg-slate-600 text-white shadow-md flex items-center justify-center hover:bg-red-600 transition-colors"
+                aria-label="썸네일 제거"
+              >
+                <X size={14} />
+              </button>
+            )}
+          </div>
           <button
             onClick={onCancel}
-            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors"
+            className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors shrink-0"
             aria-label="닫기"
           >
             <X size={20} />
@@ -344,6 +409,14 @@ const StockForm: React.FC<StockFormProps> = ({ item, inventory, masterData, onSa
                 {submitError}
               </div>
             )}
+
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="image/*"
+              onChange={handleFileSelect}
+              className="hidden"
+            />
 
             {/* Plating & Spec */}
             <div className="bg-slate-50 dark:bg-slate-800/40 p-3 rounded-lg border border-slate-200/70 dark:border-slate-800">
@@ -658,6 +731,13 @@ const StockForm: React.FC<StockFormProps> = ({ item, inventory, masterData, onSa
             </div>
           </div>
         </div>
+      )}
+      {cropperImage && (
+        <ThumbnailCropper
+          imageSrc={cropperImage}
+          onConfirm={handleCropConfirm}
+          onCancel={() => setCropperImage(null)}
+        />
       )}
     </div>
   );

@@ -1,14 +1,23 @@
 # Task — KDT-Inventory 작업계획 및 개발 진행 현황
 
 > 작성: 경훈시스템 부설 자동화 연구소 수석연구원 최박사
-> 최초 작성: 2026-11-19 / 최종 개정: 2026-11-28 (Ver 1.4.17 반영)
+> 최초 작성: 2026-11-19 / 최종 개정: 2026-11-28 (Ver 1.4.18 반영)
 > 기준 프로젝트: `D:\M_PROJECT\Asan-Inventory_3400` (Ver 5.34.0, 읽기 전용 참조)
 > 대상 프로젝트: `D:\M_PROJECT\KDT-Inventory_3500`
 > Firebase Project: `kdt-inventory` (#932423332610) / 리전: `asia-northeast3` (서울) / Blaze 요금제
 > GitHub: `https://github.com/youhwanjung-dot/KDT-Inventory.git`
 > 질의응답 채널: [`QmA.md`](./QmA.md)
 > 기준 문서: [`Blueprint.md`](./Blueprint.md)
-> 현재 버전: **Ver 1.4.17** (사용현황 보고서에 마감 ZONE 조회 포함)
+> 현재 버전: **Ver 1.4.18** (품목 썸네일 업로드·크롭 및 수불 헤더 표시)
+
+## 최근 반영 (Ver 1.4.18)
+
+- 품목 신규등록·수정 폼에 **썸네일 이미지 업로드** 기능을 추가합니다. 업로드 후 1:1 정사각형 크롭 영역을 표시해 모서리 핸들로 사이징하고 드래그로 이동시켜 제품을 정확히 프레임할 수 있습니다.
+- 크롭 결과는 112×112 JPEG(base64)로 저장하며, `Reset` 버튼으로 기본 중앙 정렬 영역으로 되돌릴 수 있습니다.
+- 수불 관리(`TransactionModal`) 헤더 우측에 112×112 썸네일을 표시해 좌/우 등 형상이 유사한 품목의 수불 입력 오류를 줄입니다.
+- 썸네일은 `InventoryItem.thumbnail` 필드로 저장되며, 백업·복구 원본 JSON에 포함되어 정합성을 유지합니다.
+
+---
 
 ## 최근 반영 (Ver 1.4.17)
 
